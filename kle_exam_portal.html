@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – KLE Exam Duty</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Source+Sans+3:wght@300;400;600;700&display=swap"
+    rel="stylesheet" />
+  <!-- SheetJS for Excel parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --red: #c0152a;
+      --red-dark: #8e0d1e;
+      --red-light: #e8192f;
+      --black: #111;
+      --sidebar: #1a1a1a;
+      --sidebar-hover: #2a2a2a;
+      --white: #fff;
+      --off: #f6f6f6;
+      --border: #e4e4e4;
+      --text: #1e1e1e;
+      --muted: #6b6b6b;
+      --gold: #d4a843;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--off);
+      color: var(--text)
+    }
+
+    .shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 230px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .brand {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: .3px
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: rgba(255, 255, 255, .45);
+      margin-top: 2px
+    }
+
+    .nav {
+      flex: 1;
+      padding: 12px 0
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      cursor: pointer;
+      color: rgba(255, 255, 255, .6);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .18s, color .18s;
+      border-left: 3px solid transparent;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: var(--white)
+    }
+
+    .nav-item.active {
+      background: rgba(192, 21, 42, .18);
+      color: var(--white);
+      border-left-color: var(--red);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      font-size: 11px;
+      color: rgba(255, 255, 255, .3);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .topbar-left h3 {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-bottom: 2px
+    }
+
+    .topbar-left h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--text)
+    }
+
+    .topbar-left p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .date-badge {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      color: var(--muted);
+      padding: 4px;
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--red);
+      color: var(--white);
+      font-size: 9px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background .2s;
+    }
+
+    .user-chip:hover {
+      background: var(--off)
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--red);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    .user-role {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px
+    }
+
+    .tab-section {
+      display: none
+    }
+
+    .tab-section.active {
+      display: block;
+      animation: fadeIn .3s ease
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* STAT CARDS */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: box-shadow .2s;
+    }
+
+    .stat-card:hover {
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .08)
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(192, 21, 42, .1);
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--text);
+      line-height: 1
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.3
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 20px;
+      margin-bottom: 20px
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card-title span {
+      font-size: 18px;
+      color: var(--red)
+    }
+
+    .view-all {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      text-decoration: none;
+      cursor: pointer;
+      letter-spacing: .5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle
+    }
+
+    tr:last-child td {
+      border-bottom: none
+    }
+
+    tr:hover td {
+      background: rgba(192, 21, 42, .03)
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-green {
+      background: #e6f9f0;
+      color: #1a7a47
+    }
+
+    .badge-blue {
+      background: #e8f0fe;
+      color: #1a56a8
+    }
+
+    .badge-orange {
+      background: #fff4e5;
+      color: #b45309
+    }
+
+    .badge-red {
+      background: #fde8eb;
+      color: #c0152a
+    }
+
+    .ann-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      padding-left: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ann-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0
+    }
+
+    .ann-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px
+    }
+
+    .ann-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px
+    }
+
+    .ann-date {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none
+    }
+
+    .activity-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0
+    }
+
+    .activity-text {
+      flex: 1;
+      font-size: 13px
+    }
+
+    .activity-time {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .activity-arrow {
+      color: var(--muted);
+      font-size: 16px
+    }
+
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px
+    }
+
+    .qa-btn {
+      background: var(--off);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: background .2s, border-color .2s, transform .15s;
+    }
+
+    .qa-btn:hover {
+      background: rgba(192, 21, 42, .07);
+      border-color: var(--red);
+      transform: translateY(-2px)
+    }
+
+    .qa-icon {
+      font-size: 26px;
+      color: var(--red);
+      margin-bottom: 8px
+    }
+
+    .qa-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    .profile-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 680px;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--red);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .profile-meta h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin-bottom: 4px
+    }
+
+    .profile-meta p {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px
+    }
+
+    .pf-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block
+    }
+
+    .pf-field .value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text)
+    }
+
+    .edit-btn {
+      margin-top: 24px;
+      padding: 10px 24px;
+      background: var(--red);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: background .2s;
+    }
+
+    .edit-btn:hover {
+      background: var(--red-dark)
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    .search-input {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Source Sans 3', sans-serif;
+      width: 260px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(192, 21, 42, .1)
+    }
+
+    .add-btn {
+      padding: 9px 18px;
+      background: var(--red);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+      transition: background .2s;
+    }
+
+    .add-btn:hover {
+      background: var(--red-dark)
+    }
+
+    .coe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px
+    }
+
+    .coe-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .coe-card .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px;
+      color: var(--red);
+      line-height: 1
+    }
+
+    .coe-card .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px
+    }
+
+    .page-footer {
+      background: var(--white);
+      border-top: 2px solid var(--red);
+      padding: 16px 28px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .footer-col {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.7
+    }
+
+    .footer-col strong {
+      display: block;
+      color: var(--text);
+      font-size: 12px;
+      margin-bottom: 2px
+    }
+
+    .btn-outline {
+      display: block;
+      width: fit-content;
+      margin: 16px auto 0;
+      padding: 10px 24px;
+      border: 1.5px solid var(--red);
+      color: var(--red);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: none;
+      transition: background .2s, color .2s;
+      letter-spacing: .5px;
+    }
+
+    .btn-outline:hover {
+      background: var(--red);
+      color: var(--white)
+    }
+
+    .section-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+    }
+
+    .section-heading::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ═══════════════════════════════════════════
+   ALLOTMENT TAB STYLES
+═══════════════════════════════════════════ */
+    .allot-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      background: var(--white);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--red);
+      background: rgba(192, 21, 42, .03)
+    }
+
+    .upload-zone input[type=file] {
+      display: none
+    }
+
+    .upload-icon {
+      font-size: 40px;
+      margin-bottom: 10px
+    }
+
+    .upload-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text)
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .upload-success {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #e6f9f0;
+      border: 1px solid #9adcc0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a7a47;
+    }
+
+    /* Config panel */
+    .config-panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .config-panel h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-row {
+      margin-bottom: 16px
+    }
+
+    .field-row label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 6px;
+    }
+
+    .field-row input,
+    .field-row select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Source Sans 3', sans-serif;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .field-row input:focus,
+    .field-row select:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(192, 21, 42, .1)
+    }
+
+    .allot-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--red);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: background .2s, transform .15s;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .allot-btn:hover {
+      background: var(--red-dark);
+      transform: translateY(-1px)
+    }
+
+    .allot-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    /* Result area */
+    .allot-result {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 0
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px
+    }
+
+    .result-meta {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap
+    }
+
+    .meta-chip {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(192, 21, 42, .08);
+      color: var(--red);
+    }
+
+    .allot-table-wrap {
+      overflow-x: auto
+    }
+
+    .allot-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px
+    }
+
+    .outline-btn {
+      padding: 8px 18px;
+      border: 1.5px solid var(--red);
+      color: var(--red);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: none;
+      transition: background .2s, color .2s;
+    }
+
+    .outline-btn:hover {
+      background: var(--red);
+      color: var(--white)
+    }
+
+    /* Faculty preview */
+    .faculty-preview {
+      background: var(--off);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .faculty-preview p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0
+    }
+
+    .faculty-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      margin: 3px 3px 3px 0;
+      border-radius: 20px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Role tabs */
+    .role-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .role-tab {
+      padding: 8px 16px;
+      background: var(--off);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .role-tab.active {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--red);
+    }
+
+    .role-tab:hover:not(.active) {
+      background: rgba(192, 21, 42, .05);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted)
+    }
+
+    .empty-state .es-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      display: block
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0
+    }
+
+    /* Alert */
+    .alert {
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 99999;
+      min-width: 320px;
+      max-width: 500px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      animation: slideInRight 0.4s ease;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .alert-warn {
+      background: #fff4e5;
+      color: #b45309;
+      border: 1px solid #fcd9a0
+    }
+
+    .alert-err {
+      background: #fde8eb;
+      color: #c0152a;
+      border: 1px solid #f5a7b0
+    }
+
+    .alert-ok {
+      background: #e6f9f0;
+      color: #1a7a47;
+      border: 1px solid #9adcc0
+    }
+
+    /* Template download */
+    .template-link {
+      font-size: 12px;
+      color: var(--red);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 8px;
+      display: inline-block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-info">
+          <div class="brand-name">KLE Technological University</div>
+          <div class="brand-sub">Exam Duty Portal — Admin</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-item active" onclick="showTab('home',this)"><span class="nav-icon">🏠</span> Home</div>
+        <div class="nav-item" onclick="showTab('history',this)"><span class="nav-icon">🕐</span> History</div>
+        <div class="nav-item" onclick="showTab('faculty',this)"><span class="nav-icon">👤</span> Faculty Details</div>
+        <div class="nav-item" onclick="showTab('timetable',this)"><span class="nav-icon">📅</span> Exam Timetable</div>
+        <div class="nav-item" onclick="showTab('announcements',this)"><span class="nav-icon">📢</span> Announcements
+        </div>
+        <div class="nav-item" onclick="showTab('allotment',this)"><span class="nav-icon">🎯</span> Allotment</div>
+        <div class="nav-item" onclick="showTab('profile',this)"><span class="nav-icon">🙍</span> Profile</div>
+        <div class="nav-item" onclick="showTab('coe',this)"><span class="nav-icon">📅</span> Calendar of Events</div>
+        <div class="nav-item" onclick="window.location.href='Loginn.html'" style="margin-top:auto;border-top:1px solid rgba(255,255,255,.08);color:#ff6b6b;"><span class="nav-icon">🚪</span> Logout</div>
+      </nav>
+      <div class="sidebar-footer">© 2025 KLE Tech University<br>COE Portal v1.0.0</div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left"> 
+          <h3>Welcome back,</h3>
+          <h2>Exam Co-ordinator</h2>
+          <p>Manage examinations smoothly and efficiently.</p>
+        </div>
+        <div class="topbar-right">
+          <div class="date-badge">📅 &nbsp;21 May 2025, Wednesday</div>
+          <button type="button" class="notif-btn">🔔<span class="notif-dot">3</span></button>
+          <div style="width:1px;height:32px;background:var(--border)"></div>
+          <div class="user-chip">
+            <div class="user-avatar">EC</div>
+            <div class="user-info">
+              <span class="user-name">Exam Co-ordinator</span>
+              <span class="user-role">COE Office</span>
+            </div>
+            <span style="color:var(--muted);font-size:12px">▾</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <div class="content">
+
+        <!-- HOME -->
+        <section id="tab-home" class="tab-section active">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-icon">📄</div>
+              <div>
+                <div class="stat-num">36</div>
+                <div class="stat-label">Total Exams<br>This Semester</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">👥</div>
+              <div>
+                <div class="stat-num">128</div>
+                <div class="stat-label">Faculty Members<br>Registered</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📅</div>
+              <div>
+                <div class="stat-num">14</div>
+                <div class="stat-label">Upcoming Exams<br>Next 7 Days</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📣</div>
+              <div>
+                <div class="stat-num">5</div>
+                <div class="stat-label">Active<br>Announcements</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📁</div>
+              <div>
+                <div class="stat-num">28</div>
+                <div class="stat-label">Completed Exams<br>This Semester</div>
+              </div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><span>📅</span> Upcoming Exam Timetable</div>
+                <span class="view-all" onclick="showTab('timetable',null)">View Full Timetable →</span>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Course Code</th>
+                    <th>Course Name</th>
+                    <th>Sem</th>
+                    <th>Venue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>24 May 2025</td>
+                    <td>09:00 AM – 12:00 PM</td>
+                    <td>CS203</td>
+                    <td>Data Structures</td>
+                    <td>IV</td>
+                    <td>Hall A</td>
+                  </tr>
+                  <tr>
+                    <td>26 May 2025</td>
+                    <td>01:30 PM – 04:30 PM</td>
+                    <td>MA201</td>
+                    <td>Discrete Mathematics</td>
+                    <td>II</td>
+                    <td>Hall B</td>
+                  </tr>
+                  <tr>
+                    <td>28 May 2025</td>
+                    <td>09:00 AM – 12:00 PM</td>
+                    <td>EC301</td>
+                    <td>Digital Electronics</td>
+                    <td>VI</td>
+                    <td>Hall C</td>
+                  </tr>
+                  <tr>
+                    <td>30 May 2025</td>
+                    <td>01:30 PM – 04:30 PM</td>
+                    <td>CS305</td>
+                    <td>Database Management</td>
+                    <td>VI</td>
+                    <td>Hall A</td>
+                  </tr>
+                  <tr>
+                    <td>02 Jun 2025</td>
+                    <td>09:00 AM – 12:00 PM</td>
+                    <td>PH201</td>
+                    <td>Engineering Physics</td>
+                    <td>II</td>
+                    <td>Hall B</td>
+                  </tr>
+                </tbody>
+              </table>
+              <button type="button" class="btn-outline" onclick="showTab('timetable',null)">View Full Timetable →</button>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><span>📢</span> Announcements</div>
+                <span class="view-all" onclick="showTab('announcements',null)">View All →</span>
+              </div>
+              <div class="ann-item">
+                <div class="ann-title">End Semester Exam Guidelines</div>
+                <div class="ann-desc">Please ensure to follow the exam guidelines strictly.</div>
+                <div class="ann-date">20 May 2025</div>
+              </div>
+              <div class="ann-item">
+                <div class="ann-title">Hall Allotment Notice</div>
+                <div class="ann-desc">Hall allotment for end semester exams is now published.</div>
+                <div class="ann-date">19 May 2025</div>
+              </div>
+              <div class="ann-item">
+                <div class="ann-title">Practical Exam Schedule</div>
+                <div class="ann-desc">Practical exam schedule for various departments updated.</div>
+                <div class="ann-date">18 May 2025</div>
+              </div>
+              <div class="ann-item">
+                <div class="ann-title">Answer Script Submission</div>
+                <div class="ann-desc">Reminder: Answer scripts to be submitted on the same day.</div>
+                <div class="ann-date">17 May 2025</div>
+              </div>
+              <div style="text-align:center;margin-top:12px"><span class="view-all"
+                  onclick="showTab('announcements',null)">View All Announcements →</span></div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><span>🕐</span> Recent Activity / History</div>
+                <span class="view-all" onclick="showTab('history',null)">View All →</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot"></div>
+                <div class="activity-text"><b>Exam Timetable updated for CS203</b><br><span
+                    style="font-size:11px;color:var(--muted)">21 May 2025, 10:15 AM</span></div><span
+                  class="activity-arrow">›</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot"></div>
+                <div class="activity-text"><b>Announcement posted: End Semester Exam Guidelines</b><br><span
+                    style="font-size:11px;color:var(--muted)">20 May 2025, 04:30 PM</span></div><span
+                  class="activity-arrow">›</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot"></div>
+                <div class="activity-text"><b>Hall Allotment published for 36 exams</b><br><span
+                    style="font-size:11px;color:var(--muted)">19 May 2025, 11:45 AM</span></div><span
+                  class="activity-arrow">›</span>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot"></div>
+                <div class="activity-text"><b>Faculty details updated</b><br><span
+                    style="font-size:11px;color:var(--muted)">18 May 2025, 03:20 PM</span></div><span
+                  class="activity-arrow">›</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><span>⚡</span> Quick Actions</div>
+              </div>
+              <div class="qa-grid">
+                <div class="qa-btn" onclick="showTab('announcements',null)">
+                  <div class="qa-icon">📣</div>
+                  <div class="qa-label">Create Announcement</div>
+                </div>
+                <div class="qa-btn" onclick="showTab('timetable',null)">
+                  <div class="qa-icon">📅</div>
+                  <div class="qa-label">Add / Update Timetable</div>
+                </div>
+                <div class="qa-btn">
+                  <div class="qa-icon">📤</div>
+                  <div class="qa-label">Upload Notice / Document</div>
+                </div>
+                <div class="qa-btn" onclick="showTab('faculty',null)">
+                  <div class="qa-icon">👥</div>
+                  <div class="qa-label">Manage Faculty</div>
+                </div>
+                <div class="qa-btn" onclick="showTab('allotment',null)">
+                  <div class="qa-icon">🎯</div>
+                  <div class="qa-label">Duty Allotment</div>
+                </div>
+                <div class="qa-btn" onclick="showTab('coe',null)">
+                  <div class="qa-icon">📅</div>
+                  <div class="qa-label">Events Dashboard</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="tab-history" class="tab-section">
+          <div class="section-heading">🕐 Exam History</div>
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Exam</th>
+                  <th>Course</th>
+                  <th>Date</th>
+                  <th>Venue</th>
+                  <th>Faculty</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Mid Semester – CS101</td>
+                  <td>Intro to Programming</td>
+                  <td>10 Mar 2025</td>
+                  <td>Hall A</td>
+                  <td>Dr. Patil</td>
+                  <td><span class="badge badge-green">Completed</span></td>
+                </tr>
+                <tr>
+                  <td>Mid Semester – MA101</td>
+                  <td>Engineering Maths</td>
+                  <td>12 Mar 2025</td>
+                  <td>Hall B</td>
+                  <td>Prof. Desai</td>
+                  <td><span class="badge badge-green">Completed</span></td>
+                </tr>
+                <tr>
+                  <td>Mid Semester – PH101</td>
+                  <td>Engineering Physics</td>
+                  <td>14 Mar 2025</td>
+                  <td>Hall C</td>
+                  <td>Dr. Kulkarni</td>
+                  <td><span class="badge badge-green">Completed</span></td>
+                </tr>
+                <tr>
+                  <td>End Semester – CS203</td>
+                  <td>Data Structures</td>
+                  <td>24 May 2025</td>
+                  <td>Hall A</td>
+                  <td>Dr. Hegde</td>
+                  <td><span class="badge badge-blue">Upcoming</span></td>
+                </tr>
+                <tr>
+                  <td>End Semester – MA201</td>
+                  <td>Discrete Mathematics</td>
+                  <td>26 May 2025</td>
+                  <td>Hall B</td>
+                  <td>Prof. Joshi</td>
+                  <td><span class="badge badge-blue">Upcoming</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- FACULTY -->
+        <section id="tab-faculty" class="tab-section">
+          <div class="section-heading">👤 Faculty Details</div>
+          <div class="card">
+            <div class="toolbar">
+              <input class="search-input" type="text" placeholder="🔍  Search faculty by name or department…"
+                oninput="filterFaculty(this.value)" />
+              <button type="button" class="add-btn">+ Add Faculty</button>
+            </div>
+            <table id="facultyTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Duties Assigned</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>Dr. A. Patil</td>
+                  <td>Computer Science</td>
+                  <td>a.patil@kletech.ac.in</td>
+                  <td>98XXXXXXX1</td>
+                  <td>4</td>
+                  <td><span class="badge badge-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>Prof. R. Desai</td>
+                  <td>Mathematics</td>
+                  <td>r.desai@kletech.ac.in</td>
+                  <td>98XXXXXXX2</td>
+                  <td>3</td>
+                  <td><span class="badge badge-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>Dr. S. Kulkarni</td>
+                  <td>Physics</td>
+                  <td>s.kulkarni@kletech.ac.in</td>
+                  <td>98XXXXXXX3</td>
+                  <td>2</td>
+                  <td><span class="badge badge-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>Dr. M. Hegde</td>
+                  <td>Electronics</td>
+                  <td>m.hegde@kletech.ac.in</td>
+                  <td>98XXXXXXX4</td>
+                  <td>5</td>
+                  <td><span class="badge badge-green">Active</span></td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>Prof. P. Joshi</td>
+                  <td>Civil Engineering</td>
+                  <td>p.joshi@kletech.ac.in</td>
+                  <td>98XXXXXXX5</td>
+                  <td>1</td>
+                  <td><span class="badge badge-orange">On Leave</span></td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>Dr. N. Nair</td>
+                  <td>Mechanical Engg</td>
+                  <td>n.nair@kletech.ac.in</td>
+                  <td>98XXXXXXX6</td>
+                  <td>3</td>
+                  <td><span class="badge badge-green">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TIMETABLE -->
+        <section id="tab-timetable" class="tab-section">
+          <div class="section-heading">📅 Full Exam Timetable</div>
+          <div class="card">
+            <div class="toolbar">
+              <input class="search-input" type="text" placeholder="🔍  Filter by course, date, venue…" />
+              <button type="button" class="add-btn">+ Add Exam Slot</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Course Code</th>
+                  <th>Course Name</th>
+                  <th>Semester</th>
+                  <th>Dept</th>
+                  <th>Venue</th>
+                  <th>Invigilator</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>24 May 2025</td>
+                  <td>09:00 AM – 12:00 PM</td>
+                  <td>CS203</td>
+                  <td>Data Structures</td>
+                  <td>IV</td>
+                  <td>CSE</td>
+                  <td>Hall A</td>
+                  <td>Dr. A. Patil</td>
+                </tr>
+                <tr>
+                  <td>26 May 2025</td>
+                  <td>01:30 PM – 04:30 PM</td>
+                  <td>MA201</td>
+                  <td>Discrete Mathematics</td>
+                  <td>II</td>
+                  <td>MATHS</td>
+                  <td>Hall B</td>
+                  <td>Prof. R. Desai</td>
+                </tr>
+                <tr>
+                  <td>28 May 2025</td>
+                  <td>09:00 AM – 12:00 PM</td>
+                  <td>EC301</td>
+                  <td>Digital Electronics</td>
+                  <td>VI</td>
+                  <td>ECE</td>
+                  <td>Hall C</td>
+                  <td>Dr. M. Hegde</td>
+                </tr>
+                <tr>
+                  <td>30 May 2025</td>
+                  <td>01:30 PM – 04:30 PM</td>
+                  <td>CS305</td>
+                  <td>Database Management</td>
+                  <td>VI</td>
+                  <td>CSE</td>
+                  <td>Hall A</td>
+                  <td>Dr. S. Kulkarni</td>
+                </tr>
+                <tr>
+                  <td>02 Jun 2025</td>
+                  <td>09:00 AM – 12:00 PM</td>
+                  <td>PH201</td>
+                  <td>Engineering Physics</td>
+                  <td>II</td>
+                  <td>PHYS</td>
+                  <td>Hall B</td>
+                  <td>Prof. P. Joshi</td>
+                </tr>
+                <tr>
+                  <td>04 Jun 2025</td>
+                  <td>01:30 PM – 04:30 PM</td>
+                  <td>ME401</td>
+                  <td>Thermodynamics</td>
+                  <td>VIII</td>
+                  <td>MECH</td>
+                  <td>Hall D</td>
+                  <td>Dr. N. Nair</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ANNOUNCEMENTS -->
+        <section id="tab-announcements" class="tab-section">
+          <div class="section-heading">📢 Announcements</div>
+          <div style="display:flex;gap:16px;margin-bottom:20px">
+            <button type="button" class="add-btn" style="margin-left:0">+ New Announcement</button>
+          </div>
+          <div class="card">
+            <div class="ann-item" style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div>
+                  <div class="ann-title" style="font-size:15px">End Semester Exam Guidelines</div>
+                  <div class="ann-desc" style="margin-top:4px">Please ensure to follow the exam guidelines strictly. All
+                    faculty must report 30 minutes before exam commencement.</div>
+                  <div class="ann-date" style="margin-top:6px">Posted: 20 May 2025 &nbsp;|&nbsp; By: Admin</div>
+                </div>
+                <span class="badge badge-green">Active</span>
+              </div>
+            </div>
+            <div class="ann-item" style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div>
+                  <div class="ann-title" style="font-size:15px">Hall Allotment Notice</div>
+                  <div class="ann-desc" style="margin-top:4px">Hall allotment for end semester exams is now published.
+                  </div>
+                  <div class="ann-date" style="margin-top:6px">Posted: 19 May 2025 &nbsp;|&nbsp; By: Admin</div>
+                </div>
+                <span class="badge badge-green">Active</span>
+              </div>
+            </div>
+            <div class="ann-item" style="margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div>
+                  <div class="ann-title" style="font-size:15px">Practical Exam Schedule</div>
+                  <div class="ann-desc" style="margin-top:4px">Practical exam schedule for various departments has been
+                    updated.</div>
+                  <div class="ann-date" style="margin-top:6px">Posted: 18 May 2025 &nbsp;|&nbsp; By: Admin</div>
+                </div>
+                <span class="badge badge-blue">Pinned</span>
+              </div>
+            </div>
+            <div class="ann-item">
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div>
+                  <div class="ann-title" style="font-size:15px">Answer Script Submission</div>
+                  <div class="ann-desc" style="margin-top:4px">Reminder: Answer scripts to be submitted to the COE
+                    office on the same day.</div>
+                  <div class="ann-date" style="margin-top:6px">Posted: 17 May 2025 &nbsp;|&nbsp; By: Admin</div>
+                </div>
+                <span class="badge badge-orange">Reminder</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════
+         ALLOTMENT TAB
+    ═══════════════════════════════════════ -->
+        <section id="tab-allotment" class="tab-section">
+          <div class="section-heading">🎯 Duty Allotment</div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div class="card-title"><span>📋</span> Allotment Actions</div>
+            </div>
+            <div class="qa-grid">
+              <div class="qa-btn">
+                <div class="qa-icon">📄</div>
+                <div class="qa-label">Generate Duty Report</div>
+              </div>
+              <div class="qa-btn">
+                <div class="qa-icon">📊</div>
+                <div class="qa-label">Allocation Summary</div>
+              </div>
+              <div class="qa-btn">
+                <div class="qa-icon">✅</div>
+                <div class="qa-label">Approve Duties</div>
+              </div>
+              <div class="qa-btn">
+                <div class="qa-icon">📤</div>
+                <div class="qa-label">Export to PDF</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts -->
+          <div id="allot-alert-warn" class="alert alert-warn"></div>
+          <div id="allot-alert-err" class="alert alert-err"></div>
+          <div id="allot-alert-ok" class="alert alert-ok"></div>
+
+          <div class="allot-top">
+
+            <!-- Upload Card -->
+            <div class="card" style="padding:20px">
+              <div class="card-header" style="margin-bottom:12px">
+                <div class="card-title"><span>📂</span> Upload Faculty Excel Sheet</div>
+              </div>
+              <p style="color:var(--muted);font-size:12px;margin-bottom:14px">
+                Upload an <b>.xlsx</b> or <b>.xls</b> file containing faculty details. The file should have columns:
+                <b>Name</b>, <b>Department</b>, <b>Email</b> (optional), <b>Phone</b> (optional), <b>Status</b>
+                (optional — Active/On Leave).
+              </p>
+
+              <div class="upload-zone" id="dropZone" onclick="document.getElementById('excelFile').click()"
+                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                <input type="file" id="excelFile" accept=".xlsx,.xls" onchange="handleFileUpload(this)" />
+                <div class="upload-icon">📊</div>
+                <div class="upload-title">Click or Drag &amp; Drop Excel File Here</div>
+                <div class="upload-sub">.xlsx or .xls — Faculty data sheet</div>
+              </div>
+
+              <div class="upload-success" id="uploadSuccess">
+                ✅ &nbsp;<span id="uploadSuccessText"></span>
+              </div>
+
+              <span class="template-link" onclick="downloadTemplate()">⬇ Download Sample Excel Template</span>
+
+              <!-- Faculty preview tags -->
+              <div id="facultyPreview" style="display:none">
+                <div
+                  style="font-size:12px;font-weight:700;color:var(--muted);margin-top:16px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px">
+                  Loaded Faculty (<span id="facultyCount">0</span> active)</div>
+                <div class="faculty-preview" id="facultyTags"></div>
+              </div>
+            </div>
+
+            <!-- Timetable Upload Card -->
+            <div class="config-panel">
+              <h3><span style="color:var(--red)">📅</span> Upload Timetable</h3>
+              <p style="color:var(--muted);font-size:12px;margin-bottom:14px">
+                Upload an <b>.xlsx</b> or <b>.xls</b> file containing the exam timetable. Columns:
+                <b>Date</b>, <b>Time</b>, <b>Subject</b>, <b>Department</b>, <b>Rooms</b>.
+              </p>
+              <div class="upload-zone" id="ttDropZone" onclick="document.getElementById('ttExcelFile').click()"
+                ondragover="handleTTDragOver(event)" ondragleave="handleTTDragLeave(event)" ondrop="handleTTDrop(event)">
+                <input type="file" id="ttExcelFile" accept=".xlsx,.xls" onchange="handleTTFileUpload(this)" />
+                <div class="upload-icon">📅</div>
+                <div class="upload-title">Click or Drag &amp; Drop Timetable File Here</div>
+                <div class="upload-sub">.xlsx or .xls — Timetable data sheet</div>
+              </div>
+              <div class="upload-success" id="ttUploadSuccess">
+                ✅ &nbsp;<span id="ttUploadSuccessText"></span>
+              </div>
+              <span class="template-link" onclick="downloadTTTemplate()">⬇ Download Sample Timetable Template</span>
+              
+              <div style="display:flex; gap:16px; margin-top:20px;">
+                <div class="field-row" style="flex:1; margin-top:0;">
+                  <label>Invigilators per Room</label>
+                  <input type="number" id="invigilatorsPerRoom" value="1" min="1" max="5" />
+                </div>
+                <div class="field-row" style="flex:1; margin-top:0;">
+                  <label>Rooms per DCS/Squad</label>
+                  <input type="number" id="roomsPerDcs" value="5" min="1" max="50" />
+                </div>
+              </div>
+              
+              <button type="button" class="allot-btn" id="allotBtn" onclick="runBulkAllotment()">
+                <span>🎯</span> Randomly Allot Duties for All Exams
+              </button>
+            </div>
+          </div>
+
+          <!-- Result Container -->
+          <div id="bulkAllotResultContainer" style="display:none">
+            <div class="card" style="margin-bottom: 20px;">
+              <div class="result-header" style="margin-bottom:0">
+                <div class="card-title"><span>📋</span> Bulk Allotment Result</div>
+                <div class="allot-actions">
+                  <button type="button" class="outline-btn" onclick="reshuffleAllotment()">🔀 Re-shuffle All</button>
+                  <button type="button" class="outline-btn" onclick="printAllotment()">🖨️ Print All</button>
+                  <button type="button" class="outline-btn" onclick="exportAllotmentCSV()">⬇ Export All CSV</button>
+                  <button type="button" class="outline-btn" onclick="saveAppStateToBackend()" style="background:#c0152a;color:#fff;border-color:#c0152a">💾 Save to MongoDB</button>
+                </div>
+              </div>
+            </div>
+            <div id="bulkAllotmentsList"></div>
+            <div class="card" style="margin-top:20px">
+              <div style="padding:12px;background:var(--off);border-radius:8px;font-size:12px;color:var(--muted)" id="remainingFacultyNote"></div>
+            </div>
+          </div>
+
+          <!-- Empty state shown before allotment -->
+          <div class="allot-result card" id="allotEmptyState" style="margin-top:0">
+            <div class="empty-state">
+              <span class="es-icon">🎯</span>
+              <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:8px">No Allotment Generated Yet
+              </div>
+              <p>Upload a faculty Excel sheet, configure the exam details and number of rooms, then click <b>Randomly
+                  Allot Duties</b>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="tab-profile" class="tab-section">
+          <div class="section-heading">🙍 Profile</div>
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="profile-avatar">EC</div>
+              <div class="profile-meta">
+                <h2>Exam Co-ordinator</h2>
+                <p>COE Office &nbsp;·&nbsp; KLE Technological University, Hubballi</p>
+                <p style="margin-top:4px;font-size:12px;color:var(--muted)">Admin &nbsp;|&nbsp; Last login: 21 May 2025,
+                  09:00 AM</p>
+              </div>
+            </div>
+            <div class="profile-grid">
+              <div class="pf-field"><label>Full Name</label>
+                <div class="value">Exam Co-ordinator</div>
+              </div>
+              <div class="pf-field"><label>Employee ID</label>
+                <div class="value">KLE-ADM-001</div>
+              </div>
+              <div class="pf-field"><label>Email</label>
+                <div class="value">examcell@kletech.ac.in</div>
+              </div>
+              <div class="pf-field"><label>Phone</label>
+                <div class="value">080-1234 5678</div>
+              </div>
+              <div class="pf-field"><label>Department</label>
+                <div class="value">Controller of Examinations</div>
+              </div>
+              <div class="pf-field"><label>Role</label>
+                <div class="value">Administrator</div>
+              </div>
+              <div class="pf-field"><label>Joined</label>
+                <div class="value">01 June 2020</div>
+              </div>
+              <div class="pf-field"><label>Status</label>
+                <div class="value"><span class="badge badge-green">Active</span></div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <button type="button" class="edit-btn">✏️ &nbsp;Edit Profile</button>
+              <button type="button" class="edit-btn" style="background: var(--muted);">⚙️ &nbsp;Settings</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Calendar of Events -->
+        <section id="tab-coe" class="tab-section">
+          <div class="section-heading">📅 Events Dashboard</div>
+          <div class="coe-grid">
+            <div class="coe-card">
+              <div class="num">36</div>
+              <div class="lbl">Total Exams Scheduled</div>
+            </div>
+            <div class="coe-card">
+              <div class="num">128</div>
+              <div class="lbl">Faculty Registered</div>
+            </div>
+            <div class="coe-card">
+              <div class="num">28</div>
+              <div class="lbl">Exams Completed</div>
+            </div>
+            <div class="coe-card">
+              <div class="num">14</div>
+              <div class="lbl">Upcoming Exams</div>
+            </div>
+            <div class="coe-card">
+              <div class="num">6</div>
+              <div class="lbl">Exam Halls Active</div>
+            </div>
+            <div class="coe-card">
+              <div class="num">5</div>
+              <div class="lbl">Active Announcements</div>
+            </div>
+          </div>
+
+        </section>
+
+      </div><!-- /content -->
+
+      <!-- FOOTER -->
+      <footer class="page-footer">
+        <div class="footer-col"><strong>© 2025 KLE Tech University</strong>All rights reserved.</div>
+        <div class="footer-col"><strong>COE Portal v1.0.0</strong>Controller of Examinations (COE) Office</div>
+        <div class="footer-col"><strong>Need help? Contact Exam Cell</strong>✉ examcell@abccollege.edu.in &nbsp;|&nbsp;
+          📞 080-1234 5678</div>
+        <div class="footer-col"><strong>Last updated:</strong>21 May 2025, 11:30 AM</div>
+      </footer>
+
+    </div><!-- /main -->
+  </div><!-- /shell -->
+
+  <script>
+    /* ─── TAB NAVIGATION ─── */
+    function showTab(id, navEl) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (navEl) {
+        navEl.classList.add('active');
+      } else {
+        document.querySelectorAll('.nav-item').forEach(n => {
+          if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'"))
+            n.classList.add('active');
+        });
+      }
+    }
+
+    function filterFaculty(val) {
+      const rows = document.querySelectorAll('#facultyTable tbody tr');
+      rows.forEach(r => {
+        r.style.display = r.innerText.toLowerCase().includes(val.toLowerCase()) ? '' : 'none';
+      });
+    }
+
+
+
+    /* ─── ALLOTMENT STATE ─── */
+    let facultyData = [];       // all faculty from Excel
+    let timetableData = [];     // array of exams
+    let bulkAllotments = [];    // array of allotment results for each exam
+
+    /* ─── DRAG & DROP ─── */
+    function handleDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+    function handleDragLeave(e) { document.getElementById('dropZone').classList.remove('drag-over'); }
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) processExcelFile(file);
+    }
+
+    /* ─── FILE UPLOAD ─── */
+    function handleFileUpload(input) {
+      const file = input.files[0];
+      if (file) processExcelFile(file);
+    }
+
+    function processExcelFile(file) {
+      hideAlerts();
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['xlsx', 'xls'].includes(ext)) {
+        showAlert('err', '❌ Invalid file type. Please upload an .xlsx or .xls file.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+          if (!rows.length) { showAlert('err', '❌ The Excel sheet appears to be empty.'); return; }
+
+          // Detect column mapping (case-insensitive)
+          const colMap = detectColumns(Object.keys(rows[0]));
+          if (!colMap.name) {
+            showAlert('err', '❌ Could not find a "Name" column in the Excel sheet. Please check the column headers.');
+            return;
+          }
+
+          facultyData = rows.map((r, i) => ({
+            id: i + 1,
+            name: (r[colMap.name] || '').toString().trim(),
+            department: colMap.dept ? (r[colMap.dept] || '').toString().trim() : '—',
+            email: colMap.email ? (r[colMap.email] || '').toString().trim() : '—',
+            phone: colMap.phone ? (r[colMap.phone] || '').toString().trim() : '—',
+            status: colMap.status ? (r[colMap.status] || 'Active').toString().trim() : 'Active',
+            designation: colMap.designation ? (r[colMap.designation] || 'Assistant Professor').toString().trim() : 'Assistant Professor'
+          })).filter(f => f.name !== '');
+
+          const active = facultyData.filter(f => f.status.toLowerCase() !== 'on leave' && f.status.toLowerCase() !== 'leave');
+
+          showAlert('ok', `✅ Successfully loaded <b>${facultyData.length}</b> faculty members (<b>${active.length}</b> active) from <b>${file.name}</b>`);
+          document.getElementById('uploadSuccess').style.display = 'block';
+          document.getElementById('uploadSuccessText').innerHTML = `${file.name} — ${facultyData.length} records loaded`;
+
+          // Show faculty tags
+          renderFacultyTags(active);
+
+        } catch (err) {
+          showAlert('err', '❌ Error reading Excel file: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function detectColumns(keys) {
+      const map = {};
+      const normalize = s => s.toLowerCase().replace(/[\s_\-\.]/g, '');
+      keys.forEach(k => {
+        const n = normalize(k);
+        if (!map.name && (n.includes('name') || n === 'faculty' || n === 'facultyname')) map.name = k;
+        if (!map.dept && (n.includes('dept') || n.includes('department'))) map.dept = k;
+        if (!map.email && (n.includes('email') || n.includes('mail'))) map.email = k;
+        if (!map.phone && (n.includes('phone') || n.includes('mobile') || n.includes('contact'))) map.phone = k;
+        if (!map.status && (n.includes('status') || n.includes('availability'))) map.status = k;
+        if (!map.designation && (n.includes('designation') || n.includes('cader') || n.includes('cadre') || n.includes('role'))) map.designation = k;
+      });
+      return map;
+    }
+
+    function renderFacultyTags(active) {
+      const wrap = document.getElementById('facultyPreview');
+      const tags = document.getElementById('facultyTags');
+      document.getElementById('facultyCount').textContent = active.length;
+      tags.innerHTML = active.map(f =>
+        `<span class="faculty-tag" title="${f.department}">${f.name}</span>`
+      ).join('');
+      wrap.style.display = 'block';
+    }
+
+    /* ─── TIMETABLE UPLOAD ─── */
+    function handleTTDragOver(e) { e.preventDefault(); document.getElementById('ttDropZone').classList.add('drag-over'); }
+    function handleTTDragLeave(e) { document.getElementById('ttDropZone').classList.remove('drag-over'); }
+    function handleTTDrop(e) {
+      e.preventDefault();
+      document.getElementById('ttDropZone').classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) processTTExcelFile(file);
+    }
+    function handleTTFileUpload(input) {
+      const file = input.files[0];
+      if (file) processTTExcelFile(file);
+    }
+    function processTTExcelFile(file) {
+      hideAlerts();
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!['xlsx', 'xls'].includes(ext)) {
+        showAlert('err', '❌ Invalid file type. Please upload an .xlsx or .xls file.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (!rows.length) { showAlert('err', '❌ The Timetable Excel sheet appears to be empty.'); return; }
+          
+          const colMap = detectTTColumns(Object.keys(rows[0]));
+          if (!colMap.subject) {
+            showAlert('err', '❌ Could not find a "Subject" column in the Timetable sheet.');
+            return;
+          }
+          
+          timetableData = rows.map((r, i) => ({
+            id: i + 1,
+            date: (r[colMap.date] || '').toString().trim(),
+            time: (r[colMap.time] || '').toString().trim(),
+            subject: (r[colMap.subject] || '').toString().trim(),
+            department: colMap.dept ? (r[colMap.dept] || '').toString().trim() : '—',
+            rooms: colMap.rooms ? parseInt((r[colMap.rooms] || '1').toString().trim()) || 1 : 1,
+          })).filter(e => e.subject !== '');
+          
+          showAlert('ok', `✅ Successfully loaded <b>${timetableData.length}</b> exams from <b>${file.name}</b>`);
+          document.getElementById('ttUploadSuccess').style.display = 'block';
+          document.getElementById('ttUploadSuccessText').innerHTML = `${file.name} — ${timetableData.length} exams loaded`;
+        } catch (err) {
+          showAlert('err', '❌ Error reading Timetable Excel file: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+    
+    function detectTTColumns(keys) {
+      const map = {};
+      const normalize = s => s.toLowerCase().replace(/[\s_\-\.]/g, '');
+      keys.forEach(k => {
+        const n = normalize(k);
+        if (!map.date && n.includes('date')) map.date = k;
+        if (!map.time && n.includes('time')) map.time = k;
+        if (!map.subject && (n.includes('subject') || n.includes('exam') || n.includes('course'))) map.subject = k;
+        if (!map.dept && (n.includes('dept') || n.includes('department'))) map.dept = k;
+        if (!map.rooms && (n.includes('room') || n.includes('hall'))) map.rooms = k;
+      });
+      return map;
+    }
+
+    /* ─── BULK ALLOTMENT LOGIC ─── */
+    function runBulkAllotment() {
+      hideAlerts();
+      if (!facultyData.length) {
+        showAlert('warn', '⚠️ Please upload a Faculty Excel sheet first.');
+        return;
+      }
+      if (!timetableData.length) {
+        showAlert('warn', '⚠️ Please upload a Timetable Excel sheet first.');
+        return;
+      }
+      
+      const invPerRoom = parseInt(document.getElementById('invigilatorsPerRoom').value) || 1;
+      const roomsPerDcs = parseInt(document.getElementById('roomsPerDcs').value) || 5;
+      
+      const activeFaculty = facultyData.filter(
+        f => f.status.toLowerCase() !== 'on leave' && f.status.toLowerCase() !== 'leave'
+      );
+
+      // Split into higher and lower caders based on Designation
+      const higherCader = activeFaculty.filter(f => {
+        const desig = (f.designation || '').toLowerCase();
+        return desig.includes('associate professor') || desig.includes('professor') || desig.includes('hod') || desig.includes('head');
+      });
+      const lowerCader = activeFaculty.filter(f => {
+        const desig = (f.designation || '').toLowerCase();
+        return !desig.includes('associate professor') && !desig.includes('professor') && !desig.includes('hod') && !desig.includes('head');
+      });
+      
+      const busyFacultyMap = {};
+      bulkAllotments = []; // Will now hold grouped by timeslot
+      let totalUnfilled = 0;
+      
+      // Group timetable by exam/subject
+      const timeslots = {};
+      timetableData.forEach(exam => {
+        const key = `${exam.date}_${exam.time}_${exam.subject}`;
+        if (!timeslots[key]) timeslots[key] = { date: exam.date, time: exam.time, subject: exam.subject, exams: [], totalRooms: 0 };
+        timeslots[key].exams.push(exam);
+        timeslots[key].totalRooms += exam.rooms;
+      });
+
+      // Helper to shuffle array
+      const shuffle = (array) => {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      };
+      
+      Object.keys(timeslots).forEach(key => {
+        const slot = timeslots[key];
+        const dateTimeKey = `${slot.date}_${slot.time}`.toLowerCase();
+        if (!busyFacultyMap[dateTimeKey]) busyFacultyMap[dateTimeKey] = new Set();
+        
+        let availHigher = higherCader.filter(f => !busyFacultyMap[dateTimeKey].has(f.id));
+        let availLower = lowerCader.filter(f => !busyFacultyMap[dateTimeKey].has(f.id));
+        
+        shuffle(availHigher);
+        shuffle(availLower);
+        
+        const dcsCount = Math.ceil(slot.totalRooms / roomsPerDcs);
+        const rolesToAssign = [];
+        // Add required roles: DCS, Squad, CCTV
+        for(let i=0; i<dcsCount; i++) {
+          rolesToAssign.push({ role: 'DCS', room: `${slot.subject} (All Rooms)` });
+          rolesToAssign.push({ role: 'Squad', room: `${slot.subject} (All Rooms)` });
+          rolesToAssign.push({ role: 'CCTV Squad', room: `${slot.subject} (All Rooms)` });
+        }
+        
+        const slotAllotment = [];
+        let assignedCount = 0;
+        
+        // Assign higher roles first
+        rolesToAssign.forEach(req => {
+          if (availHigher.length > 0) {
+             const f = availHigher.pop();
+             busyFacultyMap[dateTimeKey].add(f.id);
+             slotAllotment.push({ ...req, faculty: f });
+             assignedCount++;
+          } else {
+             slotAllotment.push({ ...req, faculty: null });
+             totalUnfilled++;
+          }
+        });
+        
+        // Now assign invigilators for each exam in this slot
+        slot.exams.forEach(exam => {
+          // Re-filter lower cader to respect department constraints for this specific exam
+          let examAvailLower = availLower.filter(f => {
+            if (exam.department && f.department.toLowerCase() === exam.department.toLowerCase()) return false;
+            return true;
+          });
+          shuffle(examAvailLower);
+          
+          for (let room = 1; room <= exam.rooms; room++) {
+            const roomLabel = `${exam.subject} - Room ${room}`;
+            for (let inv = 0; inv < invPerRoom; inv++) {
+              if (examAvailLower.length > 0) {
+                const f = examAvailLower.pop();
+                // Remove from the global availLower so they aren't reused in another exam in this timeslot
+                availLower = availLower.filter(fac => fac.id !== f.id);
+                busyFacultyMap[dateTimeKey].add(f.id);
+                slotAllotment.push({ role: 'Invigilator', room: roomLabel, faculty: f, exam });
+                assignedCount++;
+              } else {
+                slotAllotment.push({ role: 'Invigilator', room: roomLabel, faculty: null, exam });
+                totalUnfilled++;
+              }
+            }
+          }
+        });
+        
+        bulkAllotments.push({ 
+           date: slot.date, 
+           time: slot.time, 
+           totalRooms: slot.totalRooms, 
+           allotment: slotAllotment, 
+           assigned: assignedCount,
+           exams: slot.exams
+        });
+      });
+      
+      if (totalUnfilled > 0) {
+        showAlert('warn', `⚠️ Allotment complete, but there were not enough available faculty for some roles. Total unfilled duties: ${totalUnfilled}.`);
+      } else {
+        showAlert('ok', `✅ Successfully generated allotments for all timeslots.`);
+      }
+      
+      renderBulkAllotments();
+      saveAppStateToBackend();
+    }
+
+    function renderBulkAllotments() {
+      const container = document.getElementById('bulkAllotmentsList');
+      let html = '';
+      
+      const assignedFacultyIds = new Set();
+      
+      bulkAllotments.forEach((slot, slotIndex) => {
+        const invPerRoom = parseInt(document.getElementById('invigilatorsPerRoom').value) || 1;
+        const roomsPerDcs = parseInt(document.getElementById('roomsPerDcs').value) || 5;
+        const expectedHigherRoles = Math.ceil(slot.totalRooms / roomsPerDcs) * 3; // DCS, Squad, CCTV
+        const expectedInvigilators = slot.totalRooms * invPerRoom;
+        const totalExpected = expectedHigherRoles + expectedInvigilators;
+        const unfilled = totalExpected - slot.assigned;
+        
+        slot.allotment.forEach(a => { if (a.faculty) assignedFacultyIds.add(a.faculty.id); });
+        
+        const subjectsList = slot.exams.map(e => e.subject).join(', ');
+        
+        const invigilators = slot.allotment.filter(a => a.role === 'Invigilator');
+        const dcs = slot.allotment.filter(a => a.role === 'DCS');
+        const squad = slot.allotment.filter(a => a.role.includes('Squad'));
+        
+        const renderTableRows = (allotments) => allotments.map((row, i) => {
+          const f = row.faculty;
+          if (f) {
+            return `<tr><td>${i+1}</td><td><span class="badge ${row.role==='Invigilator'?'badge-blue':'badge-gray'}">${row.role}</span></td><td><b>${row.room}</b></td><td>${f.name}</td><td>${f.designation}</td><td>${f.department}</td><td><span class="badge badge-green">Assigned</span></td></tr>`;
+          } else {
+            return `<tr style="background:#fff9f9"><td>${i+1}</td><td><span class="badge badge-red">${row.role}</span></td><td><b>${row.room}</b></td><td colspan="3" style="color:var(--muted);font-style:italic">— No faculty available —</td><td><span class="badge badge-red">Unfilled</span></td></tr>`;
+          }
+        }).join('') || `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">No duties in this category</td></tr>`;
+
+        html += `<div class="card" style="margin-bottom:16px;">
+          <div class="result-meta" style="margin-bottom:12px; display:flex; gap:16px; flex-wrap:wrap">
+            <span class="meta-chip">📅 ${slot.date}</span>
+            <span class="meta-chip">⏰ ${slot.time}</span>
+            <span class="meta-chip" style="max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${subjectsList}">📄 ${subjectsList}</span>
+            <span class="meta-chip">🏛️ ${slot.totalRooms} Rooms</span>
+            <span class="meta-chip">✅ ${slot.assigned} Assigned</span>
+            ${unfilled > 0 ? `<span class="meta-chip" style="background:#fde8eb;color:#c0152a">⚠️ ${unfilled} Unfilled</span>` : ''}
+          </div>
+          
+          <div class="role-tabs">
+            <button class="role-tab active" onclick="switchRoleTab(this, 'invigilator', ${slotIndex})">Invigilation (${invigilators.length})</button>
+            <button class="role-tab" onclick="switchRoleTab(this, 'dcs', ${slotIndex})">DCS (${dcs.length})</button>
+            <button class="role-tab" onclick="switchRoleTab(this, 'squad', ${slotIndex})">Squad (${squad.length})</button>
+          </div>
+          
+          <div class="allot-table-wrap role-table-${slotIndex}" id="table-invigilator-${slotIndex}">
+            <table>
+              <thead><tr><th>#</th><th>Role</th><th>Location / Room</th><th>Faculty Name</th><th>Designation</th><th>Department</th><th>Status</th></tr></thead>
+              <tbody>
+                ${renderTableRows(invigilators)}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="allot-table-wrap role-table-${slotIndex}" id="table-dcs-${slotIndex}" style="display:none">
+            <table>
+              <thead><tr><th>#</th><th>Role</th><th>Location / Room</th><th>Faculty Name</th><th>Designation</th><th>Department</th><th>Status</th></tr></thead>
+              <tbody>
+                ${renderTableRows(dcs)}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="allot-table-wrap role-table-${slotIndex}" id="table-squad-${slotIndex}" style="display:none">
+            <table>
+              <thead><tr><th>#</th><th>Role</th><th>Location / Room</th><th>Faculty Name</th><th>Designation</th><th>Department</th><th>Status</th></tr></thead>
+              <tbody>
+                ${renderTableRows(squad)}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+      });
+      
+      container.innerHTML = html;
+      
+      const activeFaculty = facultyData.filter(f => f.status.toLowerCase() !== 'on leave' && f.status.toLowerCase() !== 'leave');
+      const remaining = activeFaculty.filter(f => !assignedFacultyIds.has(f.id));
+      const noteEl = document.getElementById('remainingFacultyNote');
+      if (remaining.length) {
+        noteEl.innerHTML = `<b>ℹ️ ${remaining.length} faculty members were not assigned any duties:</b> ${remaining.map(f => `<b>${f.name}</b>`).join(', ')}`;
+      } else {
+        noteEl.innerHTML = '<b>ℹ️ All active faculty have been assigned at least one duty.</b>';
+      }
+      
+      document.getElementById('allotEmptyState').style.display = 'none';
+      document.getElementById('bulkAllotResultContainer').style.display = 'block';
+    }
+
+    function switchRoleTab(btn, role, slotIndex) {
+      const card = btn.closest('.card');
+      card.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      card.querySelectorAll(`.role-table-${slotIndex}`).forEach(tbl => tbl.style.display = 'none');
+      card.querySelector(`#table-${role}-${slotIndex}`).style.display = 'block';
+    }
+
+    function reshuffleAllotment() {
+      if (!bulkAllotments.length) return;
+      runBulkAllotment();
+    }
+
+    /* ─── EXPORT CSV ─── */
+    function exportAllotmentCSV() {
+      if (!bulkAllotments.length) return;
+      const header = ['Date', 'Time', 'Subjects', 'Role', 'Location / Room', 'Faculty Name', 'Designation', 'Department', 'Status'];
+      let rows = [];
+      
+      bulkAllotments.forEach(slot => {
+        const subjectsList = slot.exams.map(e => e.subject).join(' | ');
+        slot.allotment.forEach(a => {
+          const f = a.faculty;
+          rows.push([
+            slot.date, slot.time, subjectsList,
+            a.role, a.room,
+            f ? f.name : 'Unfilled',
+            f ? f.designation : '',
+            f ? f.department : '',
+            f ? 'Assigned' : 'Unfilled'
+          ]);
+        });
+      });
+      
+      let csv = header.join(',') + '\n';
+      rows.forEach(r => { csv += r.map(c => `"${c}"`).join(',') + '\n'; });
+      
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bulk_duty_allotment.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* ─── PRINT ─── */
+    function printAllotment() {
+      if (!bulkAllotments.length) return;
+      let printHtml = bulkAllotments.map(slot => {
+        const subjectsList = slot.exams.map(e => e.subject).join(', ');
+        const rows = slot.allotment.map((r, i) => {
+          const f = r.faculty;
+          return `<tr>
+            <td>${i + 1}</td>
+            <td><b>${r.role}</b></td>
+            <td>${r.room}</td>
+            <td>${f ? f.name : '—'}</td>
+            <td>${f ? f.designation : '—'}</td>
+            <td>${f ? f.department : '—'}</td>
+            <td>${f ? 'Assigned' : 'Unfilled'}</td>
+          </tr>`;
+        }).join('');
+        
+        return `<div style="margin-bottom:30px;page-break-inside:avoid;">
+          <h3>Timeslot: ${slot.date} | ${slot.time}</h3>
+          <p>Exams: ${subjectsList}</p>
+          <p>Total Rooms: ${slot.totalRooms}</p>
+          <table>
+            <thead><tr><th>#</th><th>Role</th><th>Location/Room</th><th>Faculty Name</th><th>Designation</th><th>Department</th><th>Status</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      }).join('');
+      
+      const win = window.open('', '_blank');
+      win.document.write(`
+        <html><head><title>Bulk Duty Allotment – KLE Tech</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:24px;color:#111}
+          h2{color:#c0152a;margin-bottom:4px}
+          h3{margin-bottom:4px;font-size:16px;}
+          p{color:#666;font-size:13px;margin-bottom:12px;margin-top:0}
+          table{width:100%;border-collapse:collapse;font-size:13px}
+          th{background:#c0152a;color:#fff;padding:8px 10px;text-align:left}
+          td{padding:8px 10px;border-bottom:1px solid #e4e4e4}
+          tr:nth-child(even)td{background:#f9f9f9}
+          .footer{margin-top:24px;font-size:11px;color:#999;text-align:center}
+        </style></head>
+        <body>
+          <h2>KLE Technological University — Bulk Exam Duty Allotment</h2>
+          ${printHtml}
+          <div class="footer">Generated by COE Portal v1.0.0 — KLE Technological University</div>
+        <\/body><\/html>
+      `);
+      win.document.close();
+      win.print();
+    }
+
+    /* ─── SAMPLE TEMPLATE DOWNLOAD ─── */
+    function downloadTemplate() {
+      if (typeof XLSX === 'undefined') { alert('SheetJS not loaded.'); return; }
+      const wb = XLSX.utils.book_new();
+      const data = [
+        ['Name', 'Designation', 'Department', 'Email', 'Phone', 'Status'],
+        ['Dr. A. Sharma', 'Professor', 'Computer Science', 'a.sharma@kletech.ac.in', '9812345678', 'Active'],
+        ['Prof. B. Rao', 'Associate Professor', 'Mathematics', 'b.rao@kletech.ac.in', '9823456789', 'Active'],
+        ['Mr. C. Nair', 'Assistant Professor', 'Physics', 'c.nair@kletech.ac.in', '9834567890', 'Active'],
+        ['Prof. D. Mehta', 'Professor', 'Electronics', 'd.mehta@kletech.ac.in', '9845678901', 'On Leave'],
+        ['Ms. E. Joshi', 'Teaching Assistant', 'Civil Engineering', 'e.joshi@kletech.ac.in', '9856789012', 'Active'],
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [{ wch: 24 }, { wch: 20 }, { wch: 22 }, { wch: 30 }, { wch: 16 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, ws, 'Faculty');
+      XLSX.writeFile(wb, 'KLE_Faculty_Template.xlsx');
+    }
+
+    function downloadTTTemplate() {
+      if (typeof XLSX === 'undefined') { alert('SheetJS not loaded.'); return; }
+      const wb = XLSX.utils.book_new();
+      const data = [
+        ['Date', 'Time', 'Subject', 'Department', 'Rooms'],
+        ['24 May 2025', '09:00 AM - 12:00 PM', 'Data Structures', 'Computer Science', '5'],
+        ['24 May 2025', '09:00 AM - 12:00 PM', 'Engineering Physics', 'Physics', '3'],
+        ['26 May 2025', '01:30 PM - 04:30 PM', 'Discrete Mathematics', 'Mathematics', '4'],
+        ['28 May 2025', '09:00 AM - 12:00 PM', 'Digital Electronics', 'Electronics', '6'],
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [{ wch: 15 }, { wch: 22 }, { wch: 25 }, { wch: 20 }, { wch: 10 }];
+      XLSX.utils.book_append_sheet(wb, ws, 'Timetable');
+      XLSX.writeFile(wb, 'KLE_Timetable_Template.xlsx');
+    }
+
+    /* ─── ALERT HELPERS ─── */
+    function showAlert(type, html) {
+      const el = document.getElementById('allot-alert-' + type);
+      el.innerHTML = html;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 7000);
+    }
+    function hideAlerts() {
+      ['warn', 'err', 'ok'].forEach(t => {
+        document.getElementById('allot-alert-' + t).style.display = 'none';
+      });
+    }
+    /* ─── BACKEND INTEGRATION ─── */
+    async function saveAppStateToBackend() {
+      const appState = {
+        facultyData,
+        timetableData,
+        bulkAllotments
+      };
+      
+      console.log('Saving to backend...', 'Faculty:', facultyData.length, 'Allotments:', bulkAllotments.length);
+      
+      try {
+        const response = await fetch('http://localhost:3000/api/allotments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ appState })
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          console.log('App state saved successfully to backend.');
+          showAlert('ok', '✅ Data saved to MongoDB successfully! Faculty: ' + facultyData.length + ', Allotments: ' + bulkAllotments.length);
+        } else {
+          console.error('Failed to save app state:', result.error);
+          showAlert('err', '❌ Failed to save to MongoDB: ' + result.error);
+        }
+      } catch (err) {
+        console.error('Error connecting to backend:', err);
+        showAlert('err', '❌ Cannot connect to server. Make sure you opened this page via http://localhost:3000');
+      }
+    }
+
+    async function loadAppStateFromBackend() {
+      try {
+        const response = await fetch('http://localhost:3000/api/allotments');
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+          facultyData = result.data.facultyData || [];
+          timetableData = result.data.timetableData || [];
+          bulkAllotments = result.data.bulkAllotments || [];
+          
+          if (facultyData.length) {
+            const active = facultyData.filter(f => f.status.toLowerCase() !== 'on leave' && f.status.toLowerCase() !== 'leave');
+            document.getElementById('uploadSuccess').style.display = 'block';
+            document.getElementById('uploadSuccessText').innerHTML = `Loaded ${facultyData.length} faculty from database`;
+            renderFacultyTags(active);
+          }
+          
+          if (timetableData.length) {
+            document.getElementById('ttUploadSuccess').style.display = 'block';
+            document.getElementById('ttUploadSuccessText').innerHTML = `Loaded ${timetableData.length} exams from database`;
+          }
+          
+          if (bulkAllotments.length) {
+            renderBulkAllotments();
+          }
+        }
+      } catch (err) {
+        console.error('Error connecting to backend for load:', err);
+      }
+    }
+    
+    // Load app state when DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAppStateFromBackend();
+    });
+
+  </script>
+</body>
+
+</html>

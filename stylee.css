@@ -1,0 +1,352 @@
+/* style.css */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f2f2f2;
+}
+
+/* NAVBAR */
+
+.navbar{
+    width:100%;
+    background:#333;
+    color:white;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:15px 40px;
+}
+
+.logo-section{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logo-box{
+    background:#b5121b;
+    padding:12px 18px;
+    border-radius:5px;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.title-section h1{
+    font-size:28px;
+}
+
+.title-section p{
+    font-size:14px;
+    color:#d9d9d9;
+}
+
+.menu a{
+    text-decoration:none;
+    color:white;
+    margin-left:25px;
+    font-size:14px;
+    font-weight:bold;
+}
+
+.menu a:hover{
+    color:#ffb3b3;
+}
+
+/* PROFILE SECTION */
+
+.profile-container{
+    width:95%;
+    margin:25px auto;
+
+    display:flex;
+
+    background:white;
+    border-radius:10px;
+
+    overflow:hidden;
+
+    box-shadow:0px 2px 10px rgba(0,0,0,0.1);
+}
+
+.profile-left{
+    width:30%;
+    background:#b5121b;
+    color:white;
+
+    text-align:center;
+
+    padding:40px 20px;
+}
+
+.profile-left img{
+    width:130px;
+    height:130px;
+
+    border-radius:50%;
+
+    border:5px solid white;
+
+    margin-bottom:15px;
+}
+
+.profile-left h2{
+    margin-bottom:10px;
+}
+
+.profile-left p{
+    margin-bottom:15px;
+}
+
+.staff-id{
+    background:white;
+    color:#b5121b;
+
+    padding:8px 15px;
+
+    border-radius:20px;
+
+    font-weight:bold;
+}
+
+.profile-right{
+    width:70%;
+
+    background:#dcdcdc;
+
+    display:flex;
+    justify-content:space-evenly;
+    align-items:center;
+
+    padding:30px;
+}
+
+.dashboard-card{
+    width:250px;
+
+    background:white;
+
+    padding:30px 20px;
+
+    text-align:center;
+
+    border-radius:10px;
+
+    box-shadow:0px 2px 10px rgba(0,0,0,0.1);
+}
+
+.dashboard-card h3{
+    margin-bottom:15px;
+    color:#555;
+}
+
+.dashboard-card h1{
+    font-size:42px;
+}
+
+.green{
+    color:green;
+}
+
+.orange{
+    color:orange;
+}
+
+.blue{
+    color:darkblue;
+}
+
+/* MAIN SECTION */
+
+.main-section{
+    width:95%;
+    margin:auto;
+
+    display:flex;
+    gap:20px;
+}
+
+/* HISTORY BOX */
+
+.history-box,
+.request-box{
+    width:50%;
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:10px;
+
+    box-shadow:0px 2px 10px rgba(0,0,0,0.1);
+}
+
+.box-title{
+    font-size:24px;
+    font-weight:bold;
+
+    margin-bottom:20px;
+
+    color:#333;
+}
+
+.duty-item{
+    border:1px solid #ddd;
+
+    border-radius:8px;
+
+    padding:18px;
+
+    margin-bottom:15px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.duty-item h3{
+    margin-bottom:6px;
+}
+
+.completed,
+.pending{
+    padding:8px 15px;
+
+    border-radius:20px;
+
+    color:white;
+
+    font-size:13px;
+
+    font-weight:bold;
+}
+
+.completed{
+    background:green;
+}
+
+.pending{
+    background:orange;
+}
+
+/* FORM */
+
+.request-box form label{
+    display:block;
+
+    margin-bottom:8px;
+
+    margin-top:15px;
+
+    font-weight:bold;
+}
+
+.request-box form input,
+.request-box form select,
+.request-box form textarea{
+    width:100%;
+
+    padding:12px;
+
+    border:1px solid #ccc;
+
+    border-radius:6px;
+
+    font-size:15px;
+}
+
+.request-box form textarea{
+    resize:none;
+}
+
+.request-box form button{
+    width:100%;
+
+    margin-top:20px;
+
+    padding:14px;
+
+    background:#b5121b;
+
+    color:white;
+
+    border:none;
+
+    border-radius:6px;
+
+    font-size:16px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+}
+
+.request-box form button:hover{
+    background:#8d0f16;
+}
+
+/* FOOTER */
+
+footer{
+    width:100%;
+
+    background:#333;
+
+    color:white;
+
+    text-align:center;
+
+    padding:18px;
+
+    margin-top:30px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px){
+
+    .profile-container{
+        flex-direction:column;
+    }
+
+    .profile-left,
+    .profile-right{
+        width:100%;
+    }
+
+    .profile-right{
+        flex-direction:column;
+        gap:20px;
+    }
+
+    .main-section{
+        flex-direction:column;
+    }
+
+    .history-box,
+    .request-box{
+        width:100%;
+    }
+
+    .navbar{
+        flex-direction:column;
+        gap:15px;
+    }
+
+    .menu{
+        text-align:center;
+    }
+
+    .menu a{
+        display:inline-block;
+        margin:10px;
+    }
+
+}

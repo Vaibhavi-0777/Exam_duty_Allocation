@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>KLE Tech Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- ── LEFT PANEL ── -->
+    <div class="left">
+
+      <!-- Logo badge (white background card) -->
+      <img src="kle2.jpeg" class="img-logo" alt="KLE University Logo">
+
+      <!-- Campus hero image -->
+      <img src="klebvb.jpeg" class="img-campus" alt="KLE Campus">
+
+      <h1>College Examination Duty Allocation System</h1>
+      <p class="university"><b>KLE Technological University, Hubballi</b></p>
+
+      <h2>Welcome to Exam Duty Portal</h2>
+      <p class="desc">
+        This system is designed to automate the allocation of examination duties for faculty members.
+        It ensures fair distribution of duties, avoids scheduling conflicts, and reduces manual workload.
+        Faculty can view their assigned duties, while administrators can manage and monitor allocations efficiently.
+      </p>
+
+    </div>
+
+    <!-- ── RIGHT PANEL ── -->
+    <div class="right">
+      <div class="login-box">
+
+        <h2>Login - EXAMINATION DUTY</h2>
+
+        <form id="loginForm">
+
+          <label for="username">Email</label>
+          <input type="email" id="username" placeholder="Enter email">
+
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter Password">
+          <p style="margin:8px 0 0; font-size:0.9rem; color:#555;">Faculty password is the phone number from the uploaded sheet.</p>
+
+          <button type="submit">LOGIN</button>
+
+          <p id="message"></p>
+
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="login.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,180 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background: #e9e9e9;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    width: 100%;
+    height: 80px;
+    background: #2d2d2d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+}
+
+.logo-section{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-box{
+    background: #c40018;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    padding: 14px 20px;
+    border-radius: 5px;
+}
+
+.title-text h2{
+    color: white;
+    font-size: 22px;
+}
+
+.menu{
+    display: flex;
+    gap: 30px;
+}
+
+.menu a{
+    text-decoration: none;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.menu a:hover{
+    color: #ffb3b3;
+}
+
+/* ================= PROFILE SECTION ================= */
+
+.profile-section{
+    width: 96%;
+    height: 260px;
+    margin: 25px auto;
+    background: #d9d9d9;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* LEFT SIDE */
+
+.profile-left{
+    width: 35%;
+    height: 100%;
+    background: #c40018;
+    color: white;
+    padding: 60px 45px;
+}
+
+.profile-left h1{
+    font-size: 58px;
+    margin-bottom: 15px;
+}
+
+.faculty-designation{
+    font-size: 28px;
+    font-weight: 500;
+}
+
+/* PROFILE IMAGE */
+
+.profile-image{
+    position: absolute;
+    left: 35%;
+    transform: translateX(-50%);
+}
+
+.profile-image img{
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    border: 6px solid white;
+    background: white;
+    object-fit: cover;
+}
+
+/* RIGHT SIDE */
+
+.profile-right{
+    margin-left: auto;
+    padding-right: 45px;
+    text-align: right;
+}
+
+.profile-right h2{
+    font-size: 40px;
+    margin-bottom: 20px;
+    color: #222;
+}
+
+.profile-right p{
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: #333;
+}
+
+/* ================= DASHBOARD SECTION ================= */
+
+.dashboard-section{
+    width: 96%;
+    margin: auto;
+    display: flex;
+    gap: 20px;
+}
+
+/* DASHBOARD BOX */
+
+.dashboard-box{
+    flex: 1;
+    background: white;
+    padding: 22px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.dashboard-title{
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #222;
+}
+
+/* DUTY CARD */
+
+.duty-card{
+    background: #f3f3f3;
+    padding: 22px;
+    margin-bottom: 16px;
+    border-left: 5px solid green;
+    border-radius: 5px;
+}
+
+.pending{
+    border-left: 5px solid orange;
+}
+
+.duty-card h3{
+    font-size: 22px;
+    margin-bottom: 10px;
+    color: #222;
+}
+
+.duty-card p{
+    font-size: 18px;
+    color: #555;
+}

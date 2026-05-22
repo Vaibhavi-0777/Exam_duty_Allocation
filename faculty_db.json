@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "institution": "KLE Technological University",
+    "last_updated": "21 May 2025",
+    "total_faculty": 12
+  },
+  "faculty": [
+    {
+      "id": 1,
+      "name": "Dr. A. Patil",
+      "department": "Computer Science",
+      "email": "a.patil@kletech.ac.in",
+      "phone": "9812345671",
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "name": "Prof. R. Desai",
+      "department": "Mathematics",
+      "email": "r.desai@kletech.ac.in",
+      "phone": "9812345672",
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "name": "Dr. S. Kulkarni",
+      "department": "Physics",
+      "email": "s.kulkarni@kletech.ac.in",
+      "phone": "9812345673",
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "name": "Dr. M. Hegde",
+      "department": "Electronics",
+      "email": "m.hegde@kletech.ac.in",
+      "phone": "9812345674",
+      "status": "Active"
+    },
+    {
+      "id": 5,
+      "name": "Prof. P. Joshi",
+      "department": "Civil Engineering",
+      "email": "p.joshi@kletech.ac.in",
+      "phone": "9812345675",
+      "status": "On Leave"
+    },
+    {
+      "id": 6,
+      "name": "Dr. N. Nair",
+      "department": "Mechanical Engg",
+      "email": "n.nair@kletech.ac.in",
+      "phone": "9812345676",
+      "status": "Active"
+    },
+    {
+      "id": 7,
+      "name": "Prof. K. Sharma",
+      "department": "Computer Science",
+      "email": "k.sharma@kletech.ac.in",
+      "phone": "9812345677",
+      "status": "Active"
+    },
+    {
+      "id": 8,
+      "name": "Dr. L. Rao",
+      "department": "Electronics",
+      "email": "l.rao@kletech.ac.in",
+      "phone": "9812345678",
+      "status": "Active"
+    },
+    {
+      "id": 9,
+      "name": "Prof. V. Menon",
+      "department": "Mathematics",
+      "email": "v.menon@kletech.ac.in",
+      "phone": "9812345679",
+      "status": "Active"
+    },
+    {
+      "id": 10,
+      "name": "Dr. T. Bhatt",
+      "department": "Chemical Engg",
+      "email": "t.bhatt@kletech.ac.in",
+      "phone": "9812345680",
+      "status": "Active"
+    },
+    {
+      "id": 11,
+      "name": "Prof. G. Iyer",
+      "department": "Civil Engineering",
+      "email": "g.iyer@kletech.ac.in",
+      "phone": "9812345681",
+      "status": "Active"
+    },
+    {
+      "id": 12,
+      "name": "Dr. B. Pillai",
+      "department": "Physics",
+      "email": "b.pillai@kletech.ac.in",
+      "phone": "9812345682",
+      "status": "On Leave"
+    }
+  ]
+}
